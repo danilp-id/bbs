@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:18.3-alpine3.23
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_HOST_AUTH_METHOD: password
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ./data/db:/var/lib/postgresql/data
+    networks:
+      - db
+      - internet
+
+  app:
+    image: mjt128/scryer-prolog:latest
+    ports:
+      - "127.0.0.1:7890:7890"
+    volumes: # TODO: build an image instead
+      - ./:/app
+    networks:
+      - db
+      - internet
+    command: /app/server.pl -t run
+
+networks:
+  internet: {}
+  db:
+    internal: true

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}bbs{% endblock %}</title>
+    <script src="https://unpkg.com/htmx.org"></script>
+    <link href="/style.css" rel="stylesheet" />
+    <meta
+        name="htmx-config"
+        content='{
+            "responseHandling":[
+                {"code":"204", "swap": false},
+                {"code":"[23]..", "swap": true},
+                {"code":"400", "swap": true},
+                {"code":"[45]..", "swap": false, "error":true},
+                {"code":"...", "swap": true}
+            ]
+        }'
+    />
+</head>
+<body>
+    {% block content %}{% endblock %}
+</body>
+</html>

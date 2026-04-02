@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Threads</h2>
+    <div class="form-container">
+        <h3>New Thread</h3>
+        <form hx-post="/threads" hx-target="#threads" class="grid"
+              hx-target-error='#query-result' hx-swap="afterbegin"
+              hx-on::after-request="if(event.detail.successful) this.reset()"
+        >
+            <label for="title">Subject</label>
+            <input id="title" name="title" type="text" placeholder="Topic title" required>
+
+            <label for="text">Comment</label>
+            <textarea id="text" name="text" placeholder="Topic message" rows=10 required></textarea>
+
+            <label for="tags">Tags</label>
+            <input id="tags" name="tags" type="text" placeholder="tags, comma separated">
+
+            <div></div>
+            <button type="submit">Submit</button>
+        </form>
+        <div id="query-result" class="result"></div>
+    </div>
+    <div class="threads" id="threads">
+        {% for thread in threads %}
+        {% include "thread-preview.html" %}
+        {% endfor %}
+    </div>
+{% endblock %}

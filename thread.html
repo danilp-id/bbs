@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Thread - {{ thread.title }}{% endblock %}
+
+{% block content %}
+
+<a href="/"><h2>Home</h2></a>
+
+<div class="thread">
+    <h2>Thread - {{ thread.title }}</h2>
+    <pre>{{ thread.text }}</pre>
+</div>
+
+<h3>Replies</h3>
+
+<div id="replies">
+    {% for reply in replies %}
+    {% include "reply.html" %}
+    {% endfor %}
+</div>
+
+<div class="form-container">
+        <h3>New Reply</h3>
+        <form hx-post="{{ thread.id }}" hx-target="#replies" class="grid"
+              hx-target-error='#query-result' hx-swap="beforeend"
+              hx-on::after-request="if(event.detail.successful) this.reset()"
+        >
+            <label for="title">Subject</label>
+            <input id="title" name="title" type="text" placeholder="Reply title">
+
+            <label for="text">Comment</label>
+            <textarea id="text" name="text" placeholder="Reply message" rows=10 required></textarea>
+
+            <label for="tags">Tags</label>
+            <input id="tags" name="tags" type="text" placeholder="tags, comma separated">
+
+            <div></div>
+            <button type="submit">Submit</button>
+        </form>
+        <div id="query-result" class="result"></div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,89 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0px;
+    padding-left: 1em;
+    padding-right: 1em;
+    background-color: #f4f4f4;
+}
+.form-container {
+    background: white;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+form {
+    padding: 0.5em;
+}
+.result {
+    padding: 0.5em;
+    border: 1px solid #ddd;
+    background: #fafafa;
+}
+
+h1, h2, h3 {
+    padding-left: 0.5em;
+    padding-bottom: 0.1em;
+}
+
+.threads {
+    padding-top: 0.5em;
+}
+
+.thread-preview {
+    padding: 0.5em;
+}
+
+.thread > div {
+    padding: 0.5em;
+}
+
+.thread h2 {
+  padding: unset;
+}
+
+input {
+    min-width: 70vw;
+}
+
+/* Dark mode styles */
+@media (prefers-color-scheme: dark) {
+    *, body {
+        background-color: #121212; /* Dark mode background */
+        color: #ffffff; /* Text color for dark mode */
+        border-color: #444; /* Dark mode border color */
+    }
+
+    .form-container {
+        background: #1e1e1e; /* Dark mode container background */
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.1); /* Dark shadow */
+    }
+
+    .result {
+        background: #2c2c2c; /* Dark mode result background */
+        border-color: #444; /* Dark mode border color */
+    }
+}
+
+/* form */
+
+.grid {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 8px 12px;
+  align-items: center;
+}
+.grid > label { justify-self: end; }
+.grid > input,
+.grid > textarea,
+.grid > button,
+.grid > div { grid-column: 2; }
+
+/* collapse to one column on small screens */
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+  .grid > label { justify-self: start; grid-column: 1; }
+  .grid > input,
+  .grid > textarea,
+  .grid > button,
+  .grid > div { grid-column: 1; }
+  .grid > button { width: 100%; }
+}
