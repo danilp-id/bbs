@@ -19,7 +19,7 @@ Simplest way is to use docker, just run `docker compose up`.
 Then init the database with:
 ```bash
 psql -U postgres -h localhost -c 'CREATE DATABASE bbs;'
-psql -U postgres -h localhost -f migrations/init_db.sql
+psql -U postgres -h localhost -d bbs -f migrations/init_db.sql
 ```
 
 Without docker, setup postgres (you can launch just the postgres in docker with `docker compose up db`), and then open `scryer-prolog` and run:
