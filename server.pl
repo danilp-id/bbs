@@ -67,7 +67,7 @@ get_home(_Request, Response) :-
   http_status_code(Response, 200),
   sql(DB, [select(id, title, text, tags, updated_at), from(threads), order_by(desc(id))], data(ThreadsL)),
   list_pairs_(ThreadsL, ["id", "title", "text", "tags", "updated_at"], Threads),
-  render("index.html", ["threads"-Threads], Rendered),
+  render("templates/index.html", ["threads"-Threads], Rendered),
   http_body(Response, text(Rendered)).
 
 post_thread(Request, Response) :-
@@ -83,7 +83,7 @@ post_thread(Request, Response) :-
       values(Title, Text),
       returning(id,title,text)
     ], data([[Id, Title, Text]])),
-    render("thread-preview.html", ["thread"-["id"-Id, "title"-Title, "text"-Text]], Rendered),
+    render("templates/thread-preview.html", ["thread"-["id"-Id, "title"-Title, "text"-Text]], Rendered),
     %http_headers(Request, Headers),
     %p(Id),
     phrase(("/threads/", Id), NewUrl),
@@ -114,7 +114,7 @@ get_thread(ThreadId, Request, Response) :-
       data(RepliesL)
     ),
     list_pairs_(RepliesL, ["id", "text"], Replies),
-    render("thread.html", [
+    render("templates/thread.html", [
       "replies"-Replies,
       "thread"-["id"-ThreadId, "title"-Title, "text"-Text]
     ], Rendered),
@@ -131,7 +131,7 @@ post_reply(ThreadId, Request, Response) :-
       values(ThreadId, Text),
       returning(id, text)
     ], data([[Id, Text]])),
-    render("reply.html", ["reply"-["id"-Id, "text"-Text]], Rendered),
+    render("templates/reply.html", ["reply"-["id"-Id, "text"-Text]], Rendered),
     http_body(Response, text(Rendered))
   )).
 
