@@ -3,6 +3,7 @@
 :- use_module(library(lists)).
 :- use_module(library(reif)).
 :- use_module(library(pairs)).
+:- use_module(library(os)).
 
 % extra deps
 :- use_module('deps/teruel/teruel.pl').
@@ -17,23 +18,44 @@
 :- use_module(library(si)).
 :- use_module(library(dif)).
 
+% getenv with defaults
+getenv(Key, Value, _Default) :- getenv(Key, Value), !.
+getenv(_Key, Default, Default).
+
 db(DB) :-
-  postgresql:connect("postgres", "postgres", 'localhost', 5432, "bbs", DB), !.
+  getenv("DBHOST", Host, "localhost"),
+  atom_chars(HostAtom, Host),
+  getenv("DBPORT", Port, "5432"),
+  number_chars(PortNum, Port),
+  getenv("DBNAME", Name, "bbs"),
+  getenv("DBUSER", User, "postgres"),
+  getenv("DBPASS", Pass, "postgres"),
+  postgresql:connect(User, Pass, HostAtom, PortNum, Name, DB), !.
 
 %db(_) :- throw("Failed to connect to the database"). % TODO: this should stop http_listen, right? instead it hangs up
 
 db(_) :- p("Failed to connect to the database"), halt(1). % TODO: well, this definitely should exit, but it doesn't
 
 run :-
-  % note: we can't have a single instance of DB here because it might end up in an
-  % incorrect state for example if query is misformed
-  http_listen(7890, [
-    get(/, get_home),
+  db(DB),
+  getenv("PORT", Port, "7890"),
+  number_chars(PortNum, Port),
+  http_listen(PortNum, [
+    % dev helpers
+    %get(reload, reload),
+
+    % main
+    get(/, get_home(DB)),
     get('style.css', get_file("style.css")),
-    post(threads, post_thread),
-    get(threads/ThreadId, get_thread(ThreadId)),
-    post(threads/ThreadId, post_reply(ThreadId))
+    post(threads, post_thread(DB)),
+    get(threads/ThreadId, get_thread(DB, ThreadId)),
+    post(threads/ThreadId, post_reply(DB, ThreadId))
   ]).
+
+reload(_Req, Resp) :-
+  %[server],
+  consult(server),
+  http_body(Resp, text("ok")).
 
 list_pairs_([], _, []).
 list_pairs_([L|Ls], Keys, [P|Ps]) :-
@@ -62,22 +84,20 @@ push_errors(Response, Term) :-
 p(X) :-
   write_term(user_output, X, [double_quotes(true)]).
 
-get_home(_Request, Response) :-
-  db(DB),
+get_home(DB, _Request, Response) :-
   http_status_code(Response, 200),
   sql(DB, [select(id, title, text, tags, updated_at), from(threads), order_by(desc(id))], data(ThreadsL)),
   list_pairs_(ThreadsL, ["id", "title", "text", "tags", "updated_at"], Threads),
   render("templates/index.html", ["threads"-Threads], Rendered),
   http_body(Response, text(Rendered)).
 
-post_thread(Request, Response) :-
-  db(DB),
+post_thread(DB, Request, Response) :-
   http_body(Request, form(RequestBody)),
   push_errors(Response, (
     member("title"-Title, RequestBody),
     member("text"-Text, RequestBody),
-    member("tags"-TagsStr, RequestBody),
-    phrase(tags(Tags), TagsStr),
+%    member("tags"-TagsStr, RequestBody),
+%    phrase(tags(Tags), TagsStr),
     sql(DB, [
       insert_into(threads, [title, text]),
       values(Title, Text),
@@ -94,8 +114,7 @@ post_thread(Request, Response) :-
 
 not_null([_|_]).
 
-get_thread(ThreadId, Request, Response) :-
-  db(DB),
+get_thread(DB, ThreadId, _Request, Response) :-
   push_errors(Response, (
     not_null(ThreadId),
     sql(DB, [
@@ -121,8 +140,7 @@ get_thread(ThreadId, Request, Response) :-
     http_body(Response, text(Rendered))
   )).
 
-post_reply(ThreadId, Request, Response) :-
-  db(DB),
+post_reply(DB, ThreadId, Request, Response) :-
   http_body(Request, form(RequestBody)),
   push_errors(Response, (
     member("text"-Text, RequestBody),
